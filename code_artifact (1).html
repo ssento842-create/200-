@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="mn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Төрсөн Өдрийн Мэнд Хүргэе, Намуун! ✨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Монгол кирилл үсгийг төгс дэмжих фонтууд -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Infant:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Infant"', 'Georgia', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FAF7F2',
+                        blush: '#F4E4E1',
+                        roseGold: '#C89B92',
+                        deepRose: '#A86458',
+                        warmGold: '#D4A373',
+                        charcoal: '#3D3535',
+                        midnight: '#0B132B',
+                        midnightDeep: '#1C2541',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF7F2;
+            color: #3D3535;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(168, 100, 88, 0.16);
+        }
+
+        /* Зөөлөн гэрэлтэх дөл */
+        @keyframes flicker {
+            0%, 100% { transform: scale(1) rotate(-2deg); opacity: 0.96; }
+            25% { transform: scale(1.07) rotate(2deg); opacity: 1; }
+            50% { transform: scale(0.95) rotate(-1deg); opacity: 0.92; }
+            75% { transform: scale(1.05) rotate(1deg); opacity: 1; }
+        }
+
+        .candle-flame {
+            animation: flicker 1.8s infinite ease-in-out;
+            transform-origin: 130px 41px;
+            filter: drop-shadow(0 0 12px rgba(255, 200, 70, 0.95));
+        }
+
+        /* Утаа хөөрөх анимейшн */
+        @keyframes smokeRise {
+            0% { opacity: 0.9; transform: translateY(0) scale(0.85); }
+            100% { opacity: 0; transform: translateY(-48px) scale(1.85); }
+        }
+
+        .smoke-puff {
+            animation: smokeRise 2.3s ease-out forwards;
+        }
+
+        /* Дэлгэц гүйлгэх үед зөөлөн гарч ирэх эффект */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .fade-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Засварлах горимын хүрээ */
+        [contenteditable="true"] {
+            outline: 2px dashed #C89B92;
+            background-color: rgba(255, 255, 255, 0.98);
+            border-radius: 8px;
+            padding: 8px;
+            transition: all 0.3s ease;
+        }
+        [contenteditable="true"]:focus {
+            outline: 2px solid #A86458;
+            box-shadow: 0 0 0 4px rgba(168, 100, 88, 0.15);
+        }
+
+        /* Шөнө дундын орчны хүрээ */
+        .midnight-stage {
+            background: radial-gradient(circle at 50% 20%, #1C2541 0%, #0B132B 65%, #060A17 100%);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-blush selection:text-deepRose relative">
+
+    <!-- Дээд талын зөөлөн арын гэрлийн бөмбөлгүүд -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-blush rounded-full mix-blend-multiply filter blur-3xl opacity-55"></div>
+        <div class="absolute top-1/3 -right-24 w-80 h-80 bg-amber-100/70 rounded-full mix-blend-multiply filter blur-3xl opacity-50"></div>
+        <div class="absolute -bottom-24 left-1/4 w-96 h-96 bg-rose-100/70 rounded-full mix-blend-multiply filter blur-3xl opacity-45"></div>
+    </div>
+
+    <!-- Дээд хяналтын хэсэг (Хөгжим болон Засах горим) -->
+    <header class="sticky top-0 z-40 glass-card border-b border-deepRose/15 px-4 py-3">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-2">
+                <span class="text-warmGold text-lg"><i class="fa-solid fa-sparkles"></i></span>
+                <span class="font-serif italic text-lg md:text-xl font-semibold text-deepRose">Сайхан өдрийн мэнд</span>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Арын хөгжим тоглуулах товч -->
+                <button id="musicBtn" onclick="toggleMusic()" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white hover:bg-blush/60 text-deepRose border border-deepRose/30 text-xs sm:text-sm font-medium transition shadow-sm active:scale-95">
+                    <i id="musicIcon" class="fa-solid fa-music"></i>
+                    <span id="musicText">Зөөлөн ая тоглуулах</span>
+                </button>
+
+                <!-- Засах горим (Edit Mode) товч -->
+                <button id="editToggleBtn" onclick="toggleEditMode()" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-deepRose hover:bg-roseGold text-white text-xs sm:text-sm font-medium transition shadow-sm active:scale-95">
+                    <i id="editIcon" class="fa-solid fa-pen-to-square"></i>
+                    <span id="editText">Үгээ засах</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Засах горимын сануулга -->
+    <div id="editBanner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-center text-xs sm:text-sm">
+        <i class="fa-solid fa-circle-info mr-1 text-amber-600"></i>
+        <strong>Засах горим идэвхтэй:</strong> Текстүүд дээр дарж өөрийн үгээ бичээрэй. Дуусаад <strong>"Хадгалах"</strong> товчийг дарна уу.
+    </div>
+
+    <!-- 1. Эхлэл хэсэг (Hero Section) -->
+    <section class="min-h-[68vh] flex flex-col items-center justify-center text-center px-5 py-14 relative">
+        <div class="max-w-2xl mx-auto fade-up visible">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-deepRose/20 text-deepRose text-xs font-semibold tracking-wider uppercase mb-6 shadow-sm">
+                <i class="fa-regular fa-sparkles text-warmGold"></i>
+                <span id="heroBadge" contenteditable="false">ХОЁР ХОНОГИЙН ӨМНӨ БОЛСОН</span>
+            </div>
+
+            <h1 id="heroTitle" contenteditable="false" class="font-serif text-4xl sm:text-6xl md:text-7xl font-bold text-charcoal leading-tight mb-6">
+                Төрсөн өдрийн мэнд, <span class="text-deepRose italic">Намуун!</span>
+            </h1>
+
+            <p id="heroSubtitle" contenteditable="false" class="text-base sm:text-lg md:text-xl text-charcoal/80 font-light leading-relaxed mb-10 max-w-xl mx-auto">
+                Сайн уу, Намуун? Хоёр хоногийн өмнө болсон төрсөн өдрийн чинь мэндийг чин сэтгэлээсээ, ямар ч дарамтгүйгээр, зүгээр л сайхан санааны үүднээс хүргэж байна шүү.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#letter-section" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-deepRose hover:bg-roseGold text-white font-medium text-sm sm:text-base transition shadow-md hover:shadow-lg flex items-center justify-center gap-2">
+                    <span>Мэндчилгээ унших</span>
+                    <i class="fa-solid fa-arrow-down text-xs"></i>
+                </a>
+                <a href="#wish-section" class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white hover:bg-blush/50 text-deepRose border border-deepRose/30 font-medium text-sm sm:text-base transition shadow-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-moon text-warmGold"></i>
+                    <span>Шөнө дундын бялуу</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Мэндчилгээний захидал хэсэг (Нэрсайн маягийн найрсаг, дулаахан үгс) -->
+    <section id="letter-section" class="py-10 sm:py-14 px-4 sm:px-6">
+        <div class="max-w-2xl mx-auto fade-up">
+            <div class="glass-card rounded-3xl p-7 sm:p-11 shadow-xl relative overflow-hidden">
+                <div class="absolute top-4 left-6 font-serif text-7xl text-deepRose/10 select-none pointer-events-none">“</div>
+                <div class="absolute bottom-2 right-6 font-serif text-7xl text-deepRose/10 select-none pointer-events-none">”</div>
+
+                <div class="flex items-center justify-between border-b border-deepRose/15 pb-4 mb-6">
+                    <span class="font-serif italic text-xl sm:text-2xl text-deepRose font-semibold">
+                        <i class="fa-regular fa-envelope-open mr-2 text-warmGold"></i>Төрсөн өдрийн мэндчилгээ
+                    </span>
+                    <span id="letterDate" contenteditable="false" class="text-xs sm:text-sm text-charcoal/60 italic">
+                        Сайн уу, Намуун ✨
+                    </span>
+                </div>
+
+                <div id="letterBody" contenteditable="false" class="font-serif text-lg sm:text-xl text-charcoal/90 leading-relaxed space-y-5 relative z-10">
+                    <p class="font-semibold text-deepRose">Сайн уу, Намуун! Сонин сайхан юу байна?</p>
+                    <p>
+                        Хоёр хоногийн өмнө төрсөн өдөр чинь болсон шүү дээ. Бага зэрэг хоцорсон ч гэсэн чамд төрсөн өдрийн чин сэтгэлийн мэнд хүргэе! Сайхан баярлаад, найз нөхөд, дотнын хүмүүстэйгээ инээд хөөртэй өдрүүдийг өнгөрүүлсэн гэдэгт итгэлтэй байна.
+                    </p>
+                    <p>
+                        Зүгээр л чамд ямар нэгэн эвгүй мэдрэмж, дарамт төрүүлэхгүйгээр, чин сэтгэлээсээ сайхан үг дайхыг хүслээ. Шинэ нас чинь чамд үргэлж эрүүл энх, сэтгэлийн амар амгалан, зорьж тэмүүлж байгаа бүхэнд чинь саадгүй сайхан амжилтыг авчрах болтугай.
+                    </p>
+                    <p>
+                        Үргэлж ийм гэгээлэг, өөрийнхөөрөө сайхан байж, өдөр бүрийг баяр баясгалантай угтаарай. Дахин төрсөн өдрийн мэнд хүргэе!
+                    </p>
+                </div>
+
+                <div class="mt-8 pt-4 border-t border-deepRose/15 flex items-center justify-between relative z-10">
+                    <span class="text-warmGold text-sm"><i class="fa-solid fa-feather-pointed"></i></span>
+                    <p id="letterSign" contenteditable="false" class="font-serif italic text-xl sm:text-2xl text-deepRose font-semibold text-right">
+                        Сайн сайхан бүхнийг хүсэн,
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Шөнө дундын орчин, зассан ширээ, гэрэлт цох ба салюттай лаа үлээх хэсэг -->
+    <section id="wish-section" class="py-10 sm:py-16 px-4 sm:px-6 mb-12">
+        <div class="max-w-3xl mx-auto fade-up">
+            <div class="midnight-stage rounded-3xl p-6 sm:p-10 text-center shadow-2xl relative overflow-hidden border border-amber-200/20 text-white">
+
+                <!-- Арын шөнийн тэнгэрийн салют ба гэрэлт цохны Canvas -->
+                <canvas id="midnightCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+                <!-- Дээд гарчиг ба заавар -->
+                <div class="relative z-10">
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 border border-amber-200/25 text-amber-200 text-xs font-medium tracking-wide mb-3">
+                        <i class="fa-solid fa-moon text-amber-300"></i> Шөнө дундын хүслийн мөч
+                    </span>
+
+                    <h2 class="font-serif text-3xl sm:text-4xl font-bold text-amber-50 mb-2">
+                        Ширээний бялууны лааг үлээгээрэй
+                    </h2>
+
+                    <p id="candleInstruction" class="text-sm sm:text-base text-slate-200/85 max-w-md mx-auto mb-6 leading-relaxed">
+                        Бялуу болон лаан дээр дарж хүслээ шивнэн үлээгээрэй — цаана нь шөнийн тэнгэрт салют буудна ✨
+                    </p>
+                </div>
+
+                <!-- Шөнө дундын тэнгэр, хавирган сар, зассан ширээ ба бялуу -->
+                <div onclick="blowOutCandle()" title="Бялуу болон лаан дээр дарж үлээнэ үү" class="group relative z-10 w-full max-w-xl mx-auto cursor-pointer select-none mb-5">
+                    <svg id="midnightCakeScene" viewBox="0 0 520 310" class="w-full h-auto drop-shadow-2xl transition-transform duration-300 group-hover:scale-[1.015]">
+                        <defs>
+                            <!-- Шөнө дундын тэнгэрийн гэрэл -->
+                            <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.35" />
+                                <stop offset="100%" stop-color="#FEF08A" stop-opacity="0" />
+                            </radialGradient>
+
+                            <!-- Ширээний бүтээлэгний өнгө -->
+                            <linearGradient id="tableclothGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#FAF7F2" />
+                                <stop offset="100%" stop-color="#E6DDD2" />
+                            </linearGradient>
+
+                            <!-- Ширээний модны өнгө -->
+                            <linearGradient id="woodGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#4A2E24" />
+                                <stop offset="100%" stop-color="#2A1812" />
+                            </linearGradient>
+
+                            <!-- Лааны эргэн тойрны дулаан гэрэл -->
+                            <radialGradient id="candleWarmGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.45" />
+                                <stop offset="100%" stop-color="#FBBF24" stop-opacity="0" />
+                            </radialGradient>
+                        </defs>
+
+                        <!-- Хавирган сар ба гэрэл -->
+                        <circle cx="425" cy="66" r="52" fill="url(#moonGlow)" />
+                        <path d="M432 42 A24 24 0 1 0 432 88 A19 19 0 1 1 432 42 Z" fill="#FEF9C3" />
+
+                        <!-- Зассан ширээний дээд тавцан ба бүтээлэг -->
+                        <polygon points="15,215 505,215 520,310 0,310" fill="url(#woodGrad)" />
+                        <!-- Цагаан гоёмсог бүтээлэг -->
+                        <polygon points="75,212 445,212 478,286 42,286" fill="url(#tableclothGrad)" stroke="#D4A373" stroke-width="1.5" />
+                        <!-- Бүтээлэгний алтлаг эмжээр -->
+                        <line x1="52" y1="278" x2="468" y2="278" stroke="#D4A373" stroke-width="2" stroke-dasharray="6 4" opacity="0.7" />
+
+                        <!-- Ширээний зүүн талд: Жижиг бэлгийн хайрцаг ба лаа -->
+                        <g transform="translate(115, 224)">
+                            <rect x="0" y="10" width="44" height="34" rx="4" fill="#A86458" />
+                            <rect x="-2" y="6" width="48" height="9" rx="3" fill="#C89B92" />
+                            <rect x="19" y="6" width="6" height="38" fill="#FDE68A" />
+                            <path d="M22 6 C14 -4, 6 2, 22 6 C38 -4, 30 2, 22 6 Z" fill="#FDE68A" />
+                        </g>
+
+                        <!-- Ширээний баруун талд: Болор хундага / жүүсний аяга -->
+                        <g transform="translate(362, 218)">
+                            <ellipse cx="18" cy="48" rx="14" ry="4" fill="#E2E8F0" opacity="0.6" />
+                            <rect x="16" y="30" width="4" height="18" fill="#E2E8F0" opacity="0.7" />
+                            <path d="M4 6 L32 6 L28 30 C28 33, 8 33, 8 30 Z" fill="#E0F2FE" opacity="0.55" stroke="#BAE6FD" stroke-width="1.2" />
+                            <ellipse cx="18" cy="6" rx="14" ry="3.5" fill="#FFFFFF" opacity="0.5" />
+                        </g>
+
+                        <!-- Ширээний голд: Таваг ба төрсөн өдрийн бялуу -->
+                        <g id="centerCakeGroup">
+                            <!-- Таваг -->
+                            <ellipse cx="260" cy="246" rx="88" ry="13" fill="#FFFFFF" stroke="#D4A373" stroke-width="1.5" />
+                            <ellipse cx="260" cy="244" rx="76" ry="9" fill="#FAF7F2" />
+
+                            <!-- Бялууны доод давхар -->
+                            <path d="M198 198 L198 238 C198 247, 322 247, 322 238 L322 198 Z" fill="#F4E4E1" />
+                            <ellipse cx="260" cy="198" rx="62" ry="11" fill="#FADCD9" />
+
+                            <!-- Бялууны дээд давхар -->
+                            <path d="M212 162 L212 196 C212 203, 308 203, 308 196 L308 162 Z" fill="#FFFDFB" />
+                            <ellipse cx="260" cy="162" rx="48" ry="9.5" fill="#FFE8E5" />
+
+                            <!-- Кремний зөөлөн урсалт -->
+                            <path d="M212 162 Q220 178 227 166 Q235 180 242 168 Q250 181 258 167 Q266 180 274 167 Q282 180 290 168 Q298 178 308 162 Z" fill="#C89B92" opacity="0.8" />
+
+                            <!-- Алтлаг чимэглэлүүд -->
+                            <circle cx="225" cy="222" r="2.8" fill="#D4A373" />
+                            <circle cx="243" cy="226" r="2.8" fill="#D4A373" />
+                            <circle cx="260" cy="228" r="3.2" fill="#D4A373" />
+                            <circle cx="277" cy="226" r="2.8" fill="#D4A373" />
+                            <circle cx="295" cy="222" r="2.8" fill="#D4A373" />
+
+                            <!-- Бялууны голын лаа -->
+                            <rect x="255" y="122" width="10" height="40" rx="3.5" fill="#FFFFFF" stroke="#A86458" stroke-width="1.4" />
+                            <path d="M255 131 L265 137 M255 142 L265 148 M255 153 L265 159" stroke="#D4A373" stroke-width="1.8" />
+
+                            <!-- Лааны гол -->
+                            <line x1="260" y1="115" x2="260" y2="122" stroke="#57534E" stroke-width="1.8" stroke-linecap="round" />
+
+                            <!-- Лааны дулаан туяа -->
+                            <circle id="candleAmbientGlow" cx="260" cy="104" r="46" fill="url(#candleWarmGlow)" />
+
+                            <!-- Лааны асаалттай дөл -->
+                            <g id="flameGroup" class="candle-flame">
+                                <path d="M260 83 C249 98, 251 114, 260 115 C269 114, 271 98, 260 83 Z" fill="#FF9E00" />
+                                <path d="M260 91 C254 100, 255 112, 260 113 C265 112, 266 100, 260 91 Z" fill="#FFF066" />
+                            </g>
+
+                            <!-- Лаа үлээсний дараа хөөрөх утаа -->
+                            <g id="smokeGroup" class="hidden">
+                                <circle cx="260" cy="108" r="3.5" fill="#CBD5E1" opacity="0.8" />
+                                <circle cx="255" cy="98" r="4.8" fill="#E2E8F0" opacity="0.65" />
+                                <circle cx="265" cy="88" r="6" fill="#F1F5F9" opacity="0.45" />
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- Лаа үлээх товч -->
+                <div id="blowButtonWrapper" class="relative z-10">
+                    <button onclick="blowOutCandle()" class="px-7 py-3 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm sm:text-base transition shadow-lg hover:shadow-amber-400/30 active:scale-95 inline-flex items-center gap-2">
+                        <i class="fa-solid fa-wind"></i>
+                        <span>Лаагаа үлээх</span>
+                    </button>
+                </div>
+
+                <!-- Лаа үлээсний дараа гарч ирэх ерөөлийн хайрцаг -->
+                <div id="wishSuccessBox" class="hidden relative z-10 mt-6 p-6 rounded-2xl bg-white/10 backdrop-blur-md border border-amber-200/30 text-center transition-all duration-500">
+                    <p class="font-serif italic text-2xl sm:text-3xl text-amber-200 font-semibold mb-2">
+                        Хүсэл чинь заавал биелэх болтугай! ✨
+                    </p>
+                    <p id="wishBlessingText" contenteditable="false" class="text-sm sm:text-base text-slate-100/90 leading-relaxed max-w-lg mx-auto">
+                        Шинэ нас чинь чамд хамгийн гэгээлэг мөчүүд, чин сэтгэлийн инээмсэглэл, амар амгаланг бэлэглэх болтугай. Дахин төрсөн өдрийн мэнд хүргэе, Намуун!
+                    </p>
+                    <button onclick="relightCandle()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-xs text-amber-100 border border-amber-200/30 transition">
+                        <i class="fa-solid fa-rotate-right"></i> Лааг дахин асаах
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Доод хэсэг (Footer) -->
+    <footer class="py-8 text-center text-xs sm:text-sm text-charcoal/60 border-t border-deepRose/15 px-4">
+        <p class="font-serif italic text-base text-deepRose mb-1">Чин сэтгэлээс зориулав ✨</p>
+        <p>Төрсөн өдрийн баярын мэнд хүргэе, Намуун</p>
+    </footer>
+
+    <!-- Бүх интерактив скрипт -->
+    <script>
+        // --- 1. Засах боломжтой элементүүд ба хадгалах/сэргээх ---
+        const editableIds = [
+            'heroBadge', 'heroTitle', 'heroSubtitle',
+            'letterDate', 'letterBody', 'letterSign',
+            'wishBlessingText'
+        ];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                editableIds.forEach(id => {
+                    const saved = localStorage.getItem('namuun_bday_final_' + id);
+                    const el = document.getElementById(id);
+                    if (saved && el) {
+                        el.innerHTML = saved;
+                    }
+                });
+            } catch (e) {
+                console.log('Storage read skipped:', e);
+            }
+
+            // Гүйлгэх үед зөөлөн гарч ирэх эффект
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+            // Шөнө дундын одод болон гэрэлт цохны анимейшн эхлүүлэх
+            initMidnightScene();
+        });
+
+        // --- 2. Засварлах горим (Edit Mode) ---
+        let isEditing = false;
+
+        function toggleEditMode() {
+            isEditing = !isEditing;
+            const btn = document.getElementById('editToggleBtn');
+            const icon = document.getElementById('editIcon');
+            const text = document.getElementById('editText');
+            const banner = document.getElementById('editBanner');
+
+            editableIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.contentEditable = isEditing ? 'true' : 'false';
+                }
+            });
+
+            if (isEditing) {
+                banner.classList.remove('hidden');
+                btn.classList.replace('bg-deepRose', 'bg-emerald-600');
+                btn.classList.replace('hover:bg-roseGold', 'hover:bg-emerald-700');
+                icon.classList.replace('fa-pen-to-square', 'fa-check');
+                text.textContent = 'Хадгалах';
+            } else {
+                banner.classList.add('hidden');
+                btn.classList.replace('bg-emerald-600', 'bg-deepRose');
+                btn.classList.replace('hover:bg-emerald-700', 'hover:bg-roseGold');
+                icon.classList.replace('fa-check', 'fa-pen-to-square');
+                text.textContent = 'Үгээ засах';
+
+                try {
+                    editableIds.forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el) {
+                            localStorage.setItem('namuun_bday_final_' + id, el.innerHTML);
+                        }
+                    });
+                } catch (e) {
+                    console.log('Storage save skipped:', e);
+                }
+            }
+        }
+
+        // --- 3. Шөнө дундын одод, гэрэлт цох ба Салют ---
+        let canvas, ctx;
+        let stars = [];
+        let fireflies = [];
+        let rockets = [];
+        let sparks = [];
+        let fireworksRunning = false;
+        let launchTimer = null;
+
+        const fireworkColors = ['#FDE047', '#FB7185', '#67E8F9', '#C084FC', '#FDBA74', '#86EFAC'];
+
+        function initMidnightScene() {
+            canvas = document.getElementById('midnightCanvas');
+            if (!canvas) return;
+            ctx = canvas.getContext('2d');
+
+            function resizeCanvas() {
+                const parent = canvas.parentElement;
+                canvas.width = parent.clientWidth;
+                canvas.height = parent.clientHeight;
+            }
+
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            // Одод үүсгэх
+            stars = Array.from({ length: 55 }, () => ({
+                x: Math.random(),
+                y: Math.random() * 0.62,
+                r: Math.random() * 1.6 + 0.5,
+                phase: Math.random() * Math.PI * 2,
+                speed: Math.random() * 0.03 + 0.015
+            }));
+
+            // Зөөлөн гэрэлт цохнууд үүсгэх
+            fireflies = Array.from({ length: 18 }, () => ({
+                x: Math.random() * canvas.width,
+                y: canvas.height * 0.35 + Math.random() * (canvas.height * 0.55),
+                vx: (Math.random() - 0.5) * 0.65,
+                vy: (Math.random() - 0.5) * 0.45,
+                radius: Math.random() * 2.4 + 1.4,
+                glowPhase: Math.random() * Math.PI * 2,
+                glowSpeed: Math.random() * 0.04 + 0.02,
+                hue: Math.random() > 0.35 ? '253, 224, 71' : '190, 242, 100'
+            }));
+
+            renderMidnightLoop();
+        }
+
+        function spawnFireworkRocket() {
+            if (!canvas) return;
+            const startX = canvas.width * (0.18 + Math.random() * 0.64);
+            const targetY = canvas.height * (0.12 + Math.random() * 0.28);
+            rockets.push({
+                x: startX,
+                y: canvas.height * 0.72,
+                targetY: targetY,
+                vy: -(Math.random() * 3.5 + 6.5),
+                color: fireworkColors[Math.floor(Math.random() * fireworkColors.length)]
+            });
+        }
+
+        function explodeFirework(x, y, color) {
+            const count = 38;
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+                const speed = Math.random() * 3.8 + 1.5;
+                sparks.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    decay: Math.random() * 0.018 + 0.014,
+                    color: i % 5 === 0 ? '#FFFBEB' : color,
+                    size: Math.random() * 2.4 + 1.2
+                });
+            }
+        }
+
+        function startFireworksShow() {
+            fireworksRunning = true;
+            spawnFireworkRocket();
+            setTimeout(spawnFireworkRocket, 450);
+
+            clearInterval(launchTimer);
+            launchTimer = setInterval(() => {
+                if (fireworksRunning) {
+                    spawnFireworkRocket();
+                }
+            }, 1350);
+        }
+
+        function stopFireworksShow() {
+            fireworksRunning = false;
+            clearInterval(launchTimer);
+        }
+
+        function renderMidnightLoop() {
+            if (!ctx || !canvas) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 1. Анивчих одод
+            stars.forEach(s => {
+                s.phase += s.speed;
+                const alpha = 0.35 + 0.65 * Math.abs(Math.sin(s.phase));
+                ctx.beginPath();
+                ctx.arc(s.x * canvas.width, s.y * canvas.height, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(254, 249, 195, ${alpha.toFixed(2)})`;
+                ctx.fill();
+            });
+
+            // 2. Хөөрч буй салютын пуужингууд
+            for (let i = rockets.length - 1; i >= 0; i--) {
+                const r = rockets[i];
+                r.y += r.vy;
+                r.vy *= 0.985;
+
+                ctx.beginPath();
+                ctx.arc(r.x, r.y, 2.5, 0, Math.PI * 2);
+                ctx.fillStyle = r.color;
+                ctx.fill();
+
+                if (r.y <= r.targetY || r.vy >= -1.2) {
+                    explodeFirework(r.x, r.y, r.color);
+                    rockets.splice(i, 1);
+                }
+            }
+
+            // 3. Задарсан салютын оч
+            for (let i = sparks.length - 1; i >= 0; i--) {
+                const p = sparks[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.055; // Хүндийн хүч
+                p.vx *= 0.98;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    sparks.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = p.color;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 4. Зөөлөн нисэх гэрэлт цохнууд (Fireflies)
+            fireflies.forEach(f => {
+                f.x += f.vx + Math.sin(f.glowPhase * 0.5) * 0.25;
+                f.y += f.vy + Math.cos(f.glowPhase * 0.5) * 0.2;
+                f.glowPhase += f.glowSpeed;
+
+                if (f.x < 10) f.vx = Math.abs(f.vx);
+                if (f.x > canvas.width - 10) f.vx = -Math.abs(f.vx);
+                if (f.y < canvas.height * 0.2) f.vy = Math.abs(f.vy);
+                if (f.y > canvas.height - 15) f.vy = -Math.abs(f.vy);
+
+                const glowAlpha = 0.25 + 0.75 * Math.pow(Math.max(0, Math.sin(f.glowPhase)), 1.6);
+
+                // Зөөлөн гэрлийн тойрог
+                const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.radius * 5.5);
+                grad.addColorStop(0, `rgba(${f.hue}, ${glowAlpha.toFixed(2)})`);
+                grad.addColorStop(1, `rgba(${f.hue}, 0)`);
+
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.radius * 5.5, 0, Math.PI * 2);
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                // Цохны төв цэг
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.radius * 0.75, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 235, ${Math.min(1, glowAlpha + 0.2).toFixed(2)})`;
+                ctx.fill();
+            });
+
+            requestAnimationFrame(renderMidnightLoop);
+        }
+
+        // --- 4. Лаа үлээх ба Салют эхлүүлэх ---
+        let isCandleLit = true;
+
+        function blowOutCandle() {
+            if (!isCandleLit) return;
+            isCandleLit = false;
+
+            document.getElementById('flameGroup').classList.add('hidden');
+            document.getElementById('candleAmbientGlow').setAttribute('opacity', '0');
+
+            const smoke = document.getElementById('smokeGroup');
+            smoke.classList.remove('hidden');
+            smoke.classList.add('smoke-puff');
+
+            document.getElementById('blowButtonWrapper').classList.add('hidden');
+            document.getElementById('candleInstruction').textContent = 'Лаа унтарч, шөнийн тэнгэрт салют буудаж байна ✨';
+
+            // Арын тэнгэрт салют буудуулах
+            startFireworksShow();
+
+            // Конфетти цацруулах
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 85,
+                    spread: 75,
+                    origin: { y: 0.68 },
+                    colors: ['#FDE047', '#FB7185', '#D4A373', '#F4E4E1', '#67E8F9']
+                });
+            }
+
+            setTimeout(() => {
+                document.getElementById('wishSuccessBox').classList.remove('hidden');
+            }, 550);
+
+            playChimeSound();
+        }
+
+        function relightCandle() {
+            isCandleLit = true;
+            stopFireworksShow();
+
+            document.getElementById('flameGroup').classList.remove('hidden');
+            document.getElementById('candleAmbientGlow').setAttribute('opacity', '1');
+
+            const smoke = document.getElementById('smokeGroup');
+            smoke.classList.add('hidden');
+            smoke.classList.remove('smoke-puff');
+
+            document.getElementById('blowButtonWrapper').classList.remove('hidden');
+            document.getElementById('wishSuccessBox').classList.add('hidden');
+            document.getElementById('candleInstruction').textContent = 'Бялуу болон лаан дээр дарж хүслээ шивнэн үлээгээрэй — цаана нь шөнийн тэнгэрт салют буудна ✨';
+        }
+
+        // --- 5. Web Audio API ашиглан зөөлөн төгөлдөр хуурын ая эгшиглүүлэх ---
+        let audioCtx = null;
+        let isPlayingMusic = false;
+        let musicInterval = null;
+
+        const chordProgression = [
+            [174.61, 220.00, 261.63, 329.63], // Fmaj7
+            [164.81, 196.00, 246.94, 293.66], // Em7
+            [146.83, 174.61, 220.00, 261.63], // Dm7
+            [130.81, 164.81, 196.00, 246.94]  // Cmaj7
+        ];
+        let stepIndex = 0;
+
+        function playSoftNote(freq, duration = 2.8) {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.045, now + 0.35);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + duration);
+        }
+
+        function playChimeSound() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((n, i) => {
+                    setTimeout(() => playSoftNote(n, 1.8), i * 140);
+                });
+            } catch (e) {
+                console.log('Audio error:', e);
+            }
+        }
+
+        function toggleMusic() {
+            const btnIcon = document.getElementById('musicIcon');
+            const btnText = document.getElementById('musicText');
+
+            if (!isPlayingMusic) {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                isPlayingMusic = true;
+                btnIcon.classList.replace('fa-music', 'fa-pause');
+                btnText.textContent = 'Ая зогсоох';
+
+                playNextArpeggio();
+                musicInterval = setInterval(playNextArpeggio, 2400);
+            } else {
+                isPlayingMusic = false;
+                clearInterval(musicInterval);
+                btnIcon.classList.replace('fa-pause', 'fa-music');
+                btnText.textContent = 'Зөөлөн ая тоглуулах';
+            }
+        }
+
+        function playNextArpeggio() {
+            if (!isPlayingMusic) return;
+            const chord = chordProgression[stepIndex % chordProgression.length];
+            chord.forEach((freq, idx) => {
+                setTimeout(() => {
+                    if (isPlayingMusic) playSoftNote(freq, 2.6);
+                }, idx * 320);
+            });
+            stepIndex++;
+        }
+    </script>
+</body>
+</html>
